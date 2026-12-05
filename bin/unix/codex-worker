@@ -1,0 +1,121 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+show_usage() {
+  cat <<'EOF'
+codex-worker - 独立工作树后端/算法执行器（固定 workspace-write 沙箱，禁止越权与 push）
+
+用法:
+  codex-worker <工作树目录> "<完整任务（含定死接口、验收标准、同类清单）>" [--model gpt-6.2-astra] [--effort xhigh] [--out <路径>]
+  codex-worker --resume <会话ID> <工作树目录> "<追加指令>" [--model gpt-6.2-astra] [--effort xhigh]
+
+约束:
+  - 仅在指定工作树目录内写代码与跑本地测试
+  - 禁止 git push、禁止安装全局依赖、禁止修改工作树之外的文件
+  - 可用环境变量 CODEX_WORKER_MODEL / CODEX_WORKER_EFFORT 覆盖默认值（填 default 用本地默认）
+  - 完成后由主控读 git diff、跑测试并决定合并
+EOF
+}
+
+RESUME=0
+SESSION_ID=""
+MODEL="${CODEX_WORKER_MODEL:-gpt-6.2-astra}"
+EFFORT="${CODEX_WORKER_EFFORT:-xhigh}"
+OUT_FILE=""
+POSITIONAL=()
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -h|--help)
+      show_usage
+      exit 0
+      ;;
+    --resume)
+      RESUME=1
+      SESSION_ID="${2:?缺少 --resume 会话ID}"
+      shift 2
+      ;;
+    --model|-Model)
+      MODEL="${2:?缺少 --model 参数}"
+      shift 2
+      ;;
+    --effort|-Effort)
+      EFFORT="${2:?缺少 --effort 参数}"
+      shift 2
+      ;;
+    --out|-OutFile)
+      OUT_FILE="${2:?缺少 --out 参数}"
+      shift 2
+      ;;
+    *)
+      POSITIONAL+=("$1")
+      shift
+      ;;
+  esac
+done
+
+case "$EFFORT" in
+  low|medium|high|xhigh|max) ;;
+  *) echo "无效的推理档位: $EFFORT" >&2; exit 1 ;;
+esac
+
+if [[ ${#POSITIONAL[@]} -lt 2 ]]; then
+  show_usage
+  exit 1
+fi
+
+WORKTREE_DIR="${POSITIONAL[0]}"
+TASK="${POSITIONAL[1]}"
+
+if [[ ! -d "$WORKTREE_DIR" ]]; then
+  echo "工作树目录不存在: $WORKTREE_DIR" >&2
+  exit 1
+fi
+
+RESOLVED_DIR="$(cd "$WORKTREE_DIR" && pwd)"
+
+PROMPT=$(cat <<EOF
+你现在作为受限执行器在独立工作树中完成指定开发任务。严格遵守以下边界：
+1. 只修改当前工作树内的相关文件；严禁执行 git push、严禁修改全局配置、严禁顺手重构无关代码。
+2. 严格遵循任务中定死的接口、验收标准与同类同步清单；遇到歧义优先以仓库真实代码为准并说明假设。
+3. 改完后在当前目录运行相关类型检查与单元测试。
+4. 最后用简洁中文回执：改了哪些文件、跑了什么检查及结果、是否有未覆盖的边界条件。
+
+任务内容：
+${TASK}
+EOF
+)
+
+if [[ "$RESUME" -eq 1 ]]; then
+  cd "$RESOLVED_DIR"
+  ARGS=(
+    exec resume
+    -c "model_reasoning_effort=\"${EFFORT}\""
+    -c "sandbox_mode=\"workspace-write\""
+    --skip-git-repo-check
+  )
+  if [[ -n "$MODEL" && "$MODEL" != "default" ]]; then
+    ARGS+=(-m "$MODEL")
+  fi
+  if [[ -n "$OUT_FILE" ]]; then
+    ARGS+=(-o "$OUT_FILE")
+  fi
+  ARGS+=("$SESSION_ID" -)
+  printf '%s\n' "$PROMPT" | codex "${ARGS[@]}"
+else
+  ARGS=(
+    exec
+    --sandbox workspace-write
+    --skip-git-repo-check
+    -C "$RESOLVED_DIR"
+    -c "model_reasoning_effort=\"${EFFORT}\""
+  )
+  if [[ -n "$MODEL" && "$MODEL" != "default" ]]; then
+    ARGS+=(-m "$MODEL")
+  fi
+  if [[ -n "$OUT_FILE" ]]; then
+    ARGS+=(-o "$OUT_FILE")
+  fi
+  ARGS+=(-)
+  printf '%s\n' "$PROMPT" | codex "${ARGS[@]}"
+fi

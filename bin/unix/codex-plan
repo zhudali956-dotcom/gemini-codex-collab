@@ -1,0 +1,103 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+show_usage() {
+  cat <<'EOF'
+codex-plan - 只读独立方案军师（固定 read-only 沙箱，不修改任何文件）
+
+用法:
+  codex-plan <目录> "<任务说明（仅给用户原话+必要背景，不给主控草稿）>" [选项]
+
+选项:
+  --model <模型>     默认: gpt-6.2-sol（可用 CODEX_PLAN_MODEL 覆盖，填 default 用本地默认）
+  --effort <档位>    low | medium | high | xhigh | max（默认: high）
+  --out <路径>       将最终回答同时写入指定文件
+  -h, --help         显示本帮助
+EOF
+}
+
+MODEL="${CODEX_PLAN_MODEL:-gpt-6.2-sol}"
+EFFORT="${CODEX_PLAN_EFFORT:-high}"
+OUT_FILE=""
+POSITIONAL=()
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -h|--help)
+      show_usage
+      exit 0
+      ;;
+    --model|-Model)
+      MODEL="${2:?缺少 --model 参数}"
+      shift 2
+      ;;
+    --effort|-Effort)
+      EFFORT="${2:?缺少 --effort 参数}"
+      shift 2
+      ;;
+    --out|-OutFile)
+      OUT_FILE="${2:?缺少 --out 参数}"
+      shift 2
+      ;;
+    *)
+      POSITIONAL+=("$1")
+      shift
+      ;;
+  esac
+done
+
+if [[ ${#POSITIONAL[@]} -lt 2 ]]; then
+  show_usage
+  exit 1
+fi
+
+TARGET_DIR="${POSITIONAL[0]}"
+TASK="${POSITIONAL[1]}"
+
+case "$EFFORT" in
+  low|medium|high|xhigh|max) ;;
+  *) echo "无效的推理档位: $EFFORT" >&2; exit 1 ;;
+esac
+
+if [[ ! -d "$TARGET_DIR" ]]; then
+  echo "目录不存在: $TARGET_DIR" >&2
+  exit 1
+fi
+
+RESOLVED_DIR="$(cd "$TARGET_DIR" && pwd)"
+
+PROMPT=$(cat <<EOF
+你现在担任独立技术方案军师（只读模式，严禁尝试修改、创建或删除任何文件）。
+请基于当前目录的真实代码与配置，独立给出你的方案，不要迎合任何外部预设。
+
+要求：
+1. 凡是提及的文件路径、函数名、表结构、配置项，必须先实际读取核实；无法核实的内容必须显式标注【推测】。
+2. 用简洁中文输出，包含以下 4 部分：
+   - 核心方案与实现思路（尽量简单、少造概念）
+   - 涉及改动范围与关键接口/数据结构
+   - 边界条件、并发/数据/安全风险与潜在坑点
+   - 需要人工拍板的取舍项（如有）
+
+任务与背景：
+${TASK}
+EOF
+)
+
+ARGS=(
+  exec
+  --sandbox read-only
+  --ephemeral
+  --skip-git-repo-check
+  -C "$RESOLVED_DIR"
+  -c "model_reasoning_effort=\"${EFFORT}\""
+)
+
+if [[ -n "$MODEL" && "$MODEL" != "default" ]]; then
+  ARGS+=(-m "$MODEL")
+fi
+if [[ -n "$OUT_FILE" ]]; then
+  ARGS+=(-o "$OUT_FILE")
+fi
+ARGS+=(-)
+
+printf '%s\n' "$PROMPT" | codex "${ARGS[@]}"

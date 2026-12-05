@@ -1,0 +1,101 @@
+<svg width="960" height="520" viewBox="0 0 960 520" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1.5 1.5 L 8.5 5 L 1.5 8.5" fill="none" stroke="#8E8E93" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1.5 1.5 L 8.5 5 L 1.5 8.5" fill="none" stroke="#0071E3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="0.5" y="0.5" width="959" height="519" rx="24" fill="#FFFFFF" stroke="#E5E5EA"/>
+
+  <!-- Header -->
+  <text x="40" y="52" fill="#181818" font-family="Geist, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="22" font-weight="700">Gemini + Codex 双模型协同工作流</text>
+  <rect x="742" y="30" width="178" height="30" rx="15" fill="#EBF4FF"/>
+  <text x="831" y="50" text-anchor="middle" fill="#0071E3" font-family="Geist, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="600">Gemini 主控 · Codex 沙箱执行</text>
+
+  <!-- Lane labels -->
+  <text x="40" y="130" fill="#181818" font-family="Geist, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="15" font-weight="700">Gemini</text>
+  <text x="40" y="150" fill="#6A6A6A" font-family="Geist, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400">总指挥 / 前端 / 验收</text>
+
+  <text x="40" y="280" fill="#0071E3" font-family="Geist, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="15" font-weight="700">Codex (GPT)</text>
+  <text x="40" y="300" fill="#6A6A6A" font-family="Geist, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400">3 个受限沙箱命令</text>
+
+  <!-- Lane divider -->
+  <line x1="176" y1="212" x2="920" y2="212" stroke="#E5E5EA" stroke-width="1" stroke-dasharray="5 5"/>
+
+  <!-- Gemini Step 1 -->
+  <rect x="180" y="96" width="156" height="84" rx="16" fill="#F5F5F7"/>
+  <text x="200" y="128" fill="#181818" font-family="Geist, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="15" font-weight="600">1. 拆解与定接口</text>
+  <text x="200" y="152" fill="#6A6A6A" font-family="Geist, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12">理解目标 · 拟定方案</text>
+  <text x="200" y="168" fill="#6A6A6A" font-family="Geist, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12">核实并合并双方案</text>
+
+  <!-- Gemini Step 2 -->
+  <rect x="376" y="96" width="166" height="84" rx="16" fill="#F5F5F7"/>
+  <text x="396" y="128" fill="#181818" font-family="Geist, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="15" font-weight="600">2. 前端与联调</text>
+  <text x="396" y="152" fill="#6A6A6A" font-family="Geist, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12">UI 视觉 · 文案 · 小改</text>
+  <text x="396" y="168" fill="#6A6A6A" font-family="Geist, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12">装依赖 · 读 diff 合并</text>
+
+  <!-- Gemini Step 3 -->
+  <rect x="582" y="96" width="144" height="84" rx="16" fill="#F5F5F7"/>
+  <text x="602" y="128" fill="#181818" font-family="Geist, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="15" font-weight="600">3. 门禁处理</text>
+  <text x="602" y="152" fill="#6A6A6A" font-family="Geist, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12">修复 BLOCK 缺陷</text>
+  <text x="602" y="168" fill="#6A6A6A" font-family="Geist, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12">补守卫测试防回归</text>
+
+  <!-- Gemini Step 4 -->
+  <rect x="766" y="96" width="154" height="84" rx="16" fill="#0071E3"/>
+  <text x="786" y="128" fill="#FFFFFF" font-family="Geist, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="15" font-weight="600">4. 真实路径验收</text>
+  <text x="786" y="152" fill="#EBF4FF" font-family="Geist, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12">浏览器实测渲染</text>
+  <text x="786" y="168" fill="#EBF4FF" font-family="Geist, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12">核对结果后交付</text>
+
+  <!-- Codex 1: codex-plan -->
+  <rect x="180" y="246" width="156" height="86" rx="16" fill="#FFFFFF" stroke="#0071E3" stroke-width="1.5"/>
+  <text x="200" y="276" fill="#0071E3" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700">codex-plan</text>
+  <text x="200" y="298" fill="#181818" font-family="Geist, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="500">大方案独立盲评</text>
+  <text x="200" y="316" fill="#6A6A6A" font-family="Geist, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11">read-only · 信息隔离</text>
+
+  <!-- Codex 2: codex-worker -->
+  <rect x="376" y="246" width="166" height="86" rx="16" fill="#FFFFFF" stroke="#0071E3" stroke-width="1.5"/>
+  <text x="396" y="276" fill="#0071E3" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700">codex-worker</text>
+  <text x="396" y="298" fill="#181818" font-family="Geist, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="500">独立后端 / 算法实现</text>
+  <text x="396" y="316" fill="#6A6A6A" font-family="Geist, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11">git worktree · xhigh</text>
+
+  <!-- Codex 3: codex-review -->
+  <rect x="582" y="246" width="144" height="86" rx="16" fill="#FFFFFF" stroke="#0071E3" stroke-width="1.5"/>
+  <text x="602" y="276" fill="#0071E3" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700">codex-review</text>
+  <text x="602" y="298" fill="#181818" font-family="Geist, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="500">合并前代码审查</text>
+  <text x="602" y="316" fill="#6A6A6A" font-family="Geist, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11">PASS / BLOCK · 限 2 轮</text>
+
+  <!-- Horizontal arrows -->
+  <line x1="336" y1="138" x2="371" y2="138" stroke="#8E8E93" stroke-width="1.6" marker-end="url(#arrow-muted)"/>
+  <line x1="542" y1="138" x2="577" y2="138" stroke="#8E8E93" stroke-width="1.6" marker-end="url(#arrow-muted)"/>
+  <line x1="726" y1="138" x2="761" y2="138" stroke="#0071E3" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+
+  <!-- Vertical call/return arrows -->
+  <line x1="246" y1="180" x2="246" y2="241" stroke="#0071E3" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+  <line x1="270" y1="246" x2="270" y2="185" stroke="#8E8E93" stroke-width="1.5" marker-end="url(#arrow-muted)"/>
+
+  <line x1="448" y1="180" x2="448" y2="241" stroke="#0071E3" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+  <line x1="472" y1="246" x2="472" y2="185" stroke="#8E8E93" stroke-width="1.5" marker-end="url(#arrow-muted)"/>
+
+  <line x1="642" y1="180" x2="642" y2="241" stroke="#0071E3" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+  <line x1="666" y1="246" x2="666" y2="185" stroke="#8E8E93" stroke-width="1.5" marker-end="url(#arrow-muted)"/>
+
+  <!-- Bottom Guardrails Strip -->
+  <rect x="40" y="376" width="272" height="104" rx="16" fill="#F5F5F7"/>
+  <text x="64" y="408" fill="#181818" font-family="Geist, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="600">安全沙箱边界</text>
+  <text x="64" y="432" fill="#6A6A6A" font-family="Geist, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12">严禁裸调高权限命令；plan / review</text>
+  <text x="64" y="452" fill="#6A6A6A" font-family="Geist, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12">强制 read-only，worker 锁在 worktree。</text>
+
+  <rect x="344" y="376" width="272" height="104" rx="16" fill="#F5F5F7"/>
+  <text x="368" y="408" fill="#181818" font-family="Geist, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="600">先问清单（人机边界）</text>
+  <text x="368" y="432" fill="#6A6A6A" font-family="Geist, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12">删数据、停服、花钱、对外发消息、改方向、</text>
+  <text x="368" y="452" fill="#6A6A6A" font-family="Geist, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12">建/轮换密钥、改权限，必须先请示再动。</text>
+
+  <rect x="648" y="376" width="272" height="104" rx="16" fill="#F5F5F7"/>
+  <text x="672" y="408" fill="#181818" font-family="Geist, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="600">错误变检查（棘轮机制）</text>
+  <text x="672" y="432" fill="#6A6A6A" font-family="Geist, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12">凡被纠正或审查退回的缺陷，同次修复</text>
+  <text x="672" y="452" fill="#6A6A6A" font-family="Geist, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12">补上类型检查或守卫测试，防止再犯。</text>
+</svg>

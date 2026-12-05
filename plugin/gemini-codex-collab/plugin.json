@@ -1,0 +1,11 @@
+{
+  "name": "gemini-codex-collab",
+  "displayName": "Gemini + Codex 协同工作流",
+  "description": "让 Gemini (Antigravity) 担任主控统筹与前端视觉，通过只读盲评、工作树派活与合并前审查调度 Codex (GPT)，实现双模型高质量协作。",
+  "version": "1.0.0",
+  "suggestedPrompts": [
+    "帮我用双模型盲评设计这个需求的完整方案",
+    "定好接口并派 Codex 在独立 worktree 实现后端模块",
+    "用 codex-review 对当前代码改动做合并前审查"
+  ]
+}

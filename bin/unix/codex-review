@@ -1,0 +1,146 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+show_usage() {
+  cat <<'EOF'
+codex-review - 合并前代码审查门禁（只读模式，两级判定：BLOCK / SUGGESTION）
+
+用法:
+  codex-review [仓库目录] [选项]
+
+选项:
+  --base <分支>      对比指定基准分支（如 main）审查改动
+  --commit <SHA>     审查指定单次提交
+  --uncommitted      审查当前未提交改动（未传 --base/--commit 时默认启用）
+  --sensitive        敏感改动（涉及资金、权限/登录、对外发消息、删数据）自动升档为 xhigh
+  --model <模型>     默认: gpt-6.2-sol（可用 CODEX_REVIEW_MODEL 覆盖，填 default 用本地默认）
+  --effort <档位>    覆盖推理档位（默认 high，--sensitive 时为 xhigh）
+  --out <文件>       将审查结果写入文件
+  -h, --help         显示本帮助
+EOF
+}
+
+TARGET_DIR="$(pwd)"
+BASE_BRANCH=""
+COMMIT_SHA=""
+SENSITIVE=0
+MODEL="${CODEX_REVIEW_MODEL:-gpt-6.2-sol}"
+EFFORT="${CODEX_REVIEW_EFFORT:-}"
+OUT_FILE=""
+POSITIONAL=()
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -h|--help)
+      show_usage
+      exit 0
+      ;;
+    --base)
+      BASE_BRANCH="${2:?缺少 --base 参数}"
+      shift 2
+      ;;
+    --commit)
+      COMMIT_SHA="${2:?缺少 --commit 参数}"
+      shift 2
+      ;;
+    --uncommitted)
+      shift
+      ;;
+    --sensitive)
+      SENSITIVE=1
+      shift
+      ;;
+    --model|-Model)
+      MODEL="${2:?缺少 --model 参数}"
+      shift 2
+      ;;
+    --effort|-Effort)
+      EFFORT="${2:?缺少 --effort 参数}"
+      shift 2
+      ;;
+    --out|-OutFile)
+      OUT_FILE="${2:?缺少 --out 参数}"
+      shift 2
+      ;;
+    *)
+      POSITIONAL+=("$1")
+      shift
+      ;;
+  esac
+done
+
+if [[ ${#POSITIONAL[@]} -ge 1 ]]; then
+  TARGET_DIR="${POSITIONAL[0]}"
+fi
+
+if [[ ! -d "$TARGET_DIR" ]]; then
+  echo "目录不存在: $TARGET_DIR" >&2
+  exit 1
+fi
+
+if [[ -z "$EFFORT" ]]; then
+  if [[ "$SENSITIVE" -eq 1 ]]; then
+    EFFORT="xhigh"
+  else
+    EFFORT="high"
+  fi
+fi
+
+case "$EFFORT" in
+  low|medium|high|xhigh|max) ;;
+  *) echo "无效的推理档位: $EFFORT" >&2; exit 1 ;;
+esac
+
+RESOLVED_DIR="$(cd "$TARGET_DIR" && pwd)"
+
+if [[ -n "$BASE_BRANCH" ]]; then
+  DIFF_SCOPE="使用 \`git diff ${BASE_BRANCH}...HEAD\` 和 \`git status\` 检查当前分支相对 ${BASE_BRANCH} 的全部改动。"
+elif [[ -n "$COMMIT_SHA" ]]; then
+  DIFF_SCOPE="使用 \`git show ${COMMIT_SHA}\` 检查该次提交的全部改动。"
+else
+  DIFF_SCOPE="使用 \`git status\`、\`git diff\` 和 \`git diff --cached\` 检查当前工作区与暂存区的全部未提交改动。"
+fi
+
+PROMPT=$(cat <<EOF
+你现在担任合并前代码审查门禁（只读模式，严禁修改任何文件）。
+请先在当前仓库中执行：${DIFF_SCOPE}
+并结合相关源码上下文，按严格的【两级严重度】标准审查本次改动：
+
+1. **BLOCK（必须阻断合并）**——仅限严重、确定且能讲清因果链的缺陷：
+   - 算错钱/数值与账务错误
+   - 丢数据、数据损坏、静默覆盖
+   - 越权、鉴权/登录绕过、密钥/敏感信息泄露
+   - 对外发错消息或误触发外部写操作
+   - 必然导致构建失败、崩溃、死循环或线上事故的 Bug
+   - 同一事实/规则明显改漏同类入口或留下前后矛盾
+2. **SUGGESTION（非阻断建议）**：
+   - 代码风格、命名、注释、轻微性能或可读性优化，仅记录，绝不因此判 BLOCK。
+
+输出格式（用简洁中文，第一行必须严格二选一）：
+VERDICT: PASS 或 VERDICT: BLOCK
+
+### BLOCK 项（无则写“无”）
+- [文件:行号] 问题描述 → 触发路径与后果 → 建议改法（以及是否应补类型检查/守卫测试拦住同类错误）
+
+### SUGGESTION 项（无则写“无”）
+- [文件:行号] 简要建议
+EOF
+)
+
+ARGS=(
+  exec
+  --sandbox read-only
+  --ephemeral
+  -C "$RESOLVED_DIR"
+  -c "model_reasoning_effort=\"${EFFORT}\""
+)
+
+if [[ -n "$MODEL" && "$MODEL" != "default" ]]; then
+  ARGS+=(-m "$MODEL")
+fi
+if [[ -n "$OUT_FILE" ]]; then
+  ARGS+=(-o "$OUT_FILE")
+fi
+ARGS+=(-)
+
+printf '%s\n' "$PROMPT" | codex "${ARGS[@]}"
